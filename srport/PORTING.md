@@ -18,6 +18,7 @@ mem.h/.c      real-mode memory: SR.EXE image at segment 0x1000, DGROUP 0x4E96, D
 host.h/.c     SDL3: window/present, PIT-rate tick, 70 Hz retrace clock, XT scan codes, mouse
               (mickeys, relative mode), gamepad, PC-speaker model, files, fatal errors
 codeptr.h/.c  far code pointers stored in game data -> C functions
+keymap.h/.c   PORT: key bindings (--keys): remaps the host's XT keys while a race runs
 modules.h/.c  hooks from platform/video into subsystems ported separately (race step, demo step,
               UI: tick-timer callback, hotspot test, message box); stand-ins until they land
 platform/     the platform and video layers (platform.md, video.md), public API in two headers:
@@ -285,3 +286,12 @@ the 0f38 UI toolkit (`game/ui.h`); hooks (`timer_callback` = `anim_tick`, `hotsp
   which are never active in a race); the press is kept until the next physics step, and it counts as
   a normal shift for transmission wear and the "dropped transmission" check. Automatics: A = D,
   Z = N.
+* **Key bindings** (`keymap.c`, `--keys name=code,...`, written by the launcher's Game settings ›
+  Key bindings page; marked PORT). The rebindable actions are gas, brake, steer left / right (the grey
+  arrows), shift (Space), gear up / down (A / Z) and sound (Left Ctrl). `host.c` `key_event` passes each
+  physical key through `keymap_map` before it becomes XT bytes: while a race runs (`race_isr_enter`
+  with `DS:8ACA` set, until `race_isr_leave`), a key bound to an action is sent as the action's
+  default key, so `kbd_isr` and the race code see the original keys; the default key of an action
+  moved elsewhere is dropped; every other key (the keypad, Ins, Right Ctrl, M, Esc) passes. A key
+  keeps what it was given when it went down until it goes up. Outside races and without `--keys` the
+  keys reach the game as before. Kept in step with Street Rod Enhanced's `src/keymap.c`.

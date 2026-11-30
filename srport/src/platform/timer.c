@@ -10,6 +10,7 @@
 #include <stdlib.h>
 
 #include "host.h"
+#include "keymap.h"   /* PORT: key bindings */
 #include "modules.h"
 #include "platform/video.h"
 #include "sound/sound.h"
@@ -117,6 +118,7 @@ void race_isr_enter(void)
 {
     DSW(0x060A) = 0;
     host_set_tick_handler(race_isr);              /* _dos_setvect(8, 0000:238c) */
+    keymap_set_active(DSB(DS_racing) != 0);       /* PORT: key bindings apply in races */
     if (DSW(DS_demo_active) == 0 && DSB(DS_mouse_present)) {
         mouse_poll();
         DSW(DS_mouse_acc_y) = 0;
@@ -138,6 +140,7 @@ void race_isr_enter(void)
 void race_isr_leave(void)
 {
     host_set_tick_handler(timer_isr);             /* _dos_setvect(8, 0000:1fe2) */
+    keymap_set_active(false);                     /* PORT: key bindings */
     snd_race_isr_leave();                         /* 1b3b: siren / squeal / off-road off, gate off */
     if (DSW(DS_demo_active) == 0 && DSB(DS_mouse_present)) {
         mouse_poll();

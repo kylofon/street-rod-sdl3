@@ -5,6 +5,8 @@
  *   --scale       initial window scale: 320x240 times N (default 3)
  *   --fullscreen  start in full screen (Alt+Enter switches)
  *   --check       load and verify the original executable, print a summary and exit (no window)
+ *   --keys LIST   PORT: key bindings, "name=code,..." for the actions not on their default keys (the
+ *                 launcher's Game settings > Key bindings; keymap.c); they apply in races
  *   the original's command-line switches are passed on as they are: 1, nomouse, demo, auto, nouemem
  *   (platform.md §5.1)
  */
@@ -17,6 +19,7 @@
 
 #include "game/game.h"
 #include "host.h"
+#include "keymap.h"
 #include "mem.h"
 #include "modules.h"
 #include "platform/ega.h"
@@ -27,7 +30,7 @@
 static int usage(const char *prog)
 {
     fprintf(stderr, "usage: %s [--game-dir DIR] [--scale N] [--fullscreen] [--check] "
-                    "[1] [nomouse] [demo] [auto] [nouemem]\n", prog);
+                    "[--keys NAME=CODE,...] [1] [nomouse] [demo] [auto] [nouemem]\n", prog);
     return 2;
 }
 
@@ -56,7 +59,7 @@ int main(int argc, char **argv)
 {
     const char *dir = "Game";
     int scale = 3;
-    bool check = false, fullscreen = false;
+    bool check = false, fullscreen = false, keys = false;
     char *game_argv[MAX_GAME_ARGS + 1] = { argv[0] };
     int game_argc = 1;
     for (int i = 1; i < argc; i++) {
@@ -65,6 +68,11 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--scale") && v) { scale = atoi(v); i++; }
         else if (!strcmp(a, "--fullscreen")) fullscreen = true;
         else if (!strcmp(a, "--check")) check = true;
+        else if (!strcmp(a, "--keys") && v) {                                             /* PORT */
+            if (!keymap_parse(v)) { fprintf(stderr, "bad --keys list: %s\n", v); return usage(argv[0]); }
+            keys = true;
+            i++;
+        }
         else if (a[0] == '-' && a[1] == '-') return usage(argv[0]);
         else if (game_argc < MAX_GAME_ARGS) game_argv[game_argc++] = argv[i];
     }
@@ -80,6 +88,7 @@ int main(int argc, char **argv)
     }
     if (check) {
         printf("%s ok: image %u bytes at %04X:0000, DGROUP %04X\n", exe_name, mem_image_size, LOAD_SEG, DGROUP);
+        if (keys) printf("--keys ok\n");
         return 0;
     }
 

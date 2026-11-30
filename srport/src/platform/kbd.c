@@ -7,6 +7,7 @@
 #include "platform/platform.h"
 
 #include "host.h"
+#include "keymap.h"   /* PORT: key bindings */
 
 /* PORT: A / Z shift up / down during a race (not in the original, where Space, the joystick button and
  * the left mouse button are one "shift" control and the physics picks the direction from the pedals).
@@ -114,6 +115,7 @@ s16 key_read(void)
 static void kbd_focus_lost(void)
 {
     for (u8 sc = 0x01; sc <= 0x55; sc++) kbd_isr((u8)(sc | 0x80));
+    keymap_focus_lost();                                  /* PORT: key bindings */
 }
 
 /* 0000:2dc3 kbd_install: INT 9 = 0000:2c42, the old vector in DS:47D4/47D6 */

@@ -33,7 +33,7 @@ inside it, as in the usual GOG and eXoDOS copies. They are not included. You can
 Keep the folder somewhere you can save files, such as Documents or the Desktop, not Program Files: the game saves
 your games (`HOTROD1.SAV` … `HOTROD15.SAV`) and the hall of fame (`hall_dat`) in the folder it runs in. If Windows
 says "Windows protected your PC", click **More info**, then **Run anyway**. Press Alt+Enter for full screen. The
-keys are listed under [Controls](#controls) and in the launcher.
+keys are listed under [Controls](#controls); the race keys can be changed in the launcher.
 
 ## Status
 
@@ -47,15 +47,18 @@ keys are listed under [Controls](#controls) and in the launcher.
 
 ## The launcher
 
-`Street Rod.exe` starts the game with the options chosen in its window (`srport/launcher/README.md`):
+`Street Rod.exe` starts the game with the options chosen in it (`srport/launcher/README.md`). Its window shows
+the **Game files**: the game folder and `srport.exe` (by default both beside the launcher), with a check that the
+game's files are there and how many saved games the folder has, and **Play**. The **Game settings** menu opens a
+page for each group of settings in the window (Apply keeps them, Cancel or Esc drops them):
 
-* **Game files**: the game folder and `srport.exe` (by default both beside the launcher), with a check that the
-  game's files are there and how many saved games the folder has.
-* **Cars**: the 25 cars of the Street Rod car data disks (Street Rod SE, the default when the `datadisk` folder
-  is there) or the original cars. Each keeps its own saved games, in its own folder.
-* **The game's own switches**: *Demo* (the game plays itself; Esc ends it), *Races drive themselves* (the hidden
-  `auto` switch of `SR.EXE`) and *No mouse*.
-* **Window size** and **full screen**.
+* **Start**: the **Cars**, the 25 cars of the Street Rod car data disks (Street Rod SE, the default when the
+  `datadisk` folder is there) or the original cars, each with its own saved games in its own folder; and the
+  game's own switches, *Demo* (the game plays itself; Esc ends it), *Races drive themselves* (the hidden `auto`
+  switch of `SR.EXE`) and *No mouse*.
+* **Graphics**: **Window size** and **full screen**.
+* **Key bindings**: change the keys of the races (gas, brake, steering, shift, A / Z gear up / down, sound on /
+  off). Click a key and press the new one; the game gets them with `--keys`.
 
 Settings are remembered in `%APPDATA%\Street Rod\settings.ini`.
 
@@ -91,6 +94,7 @@ to the programs, so they also start outside the MSYS2 shell. Leave out `-DSR_LAU
 | `--scale N` | Initial window size as a multiple of 320×240 (default 3) |
 | `--fullscreen` | Start in full screen |
 | `--check` | Verify that `SR.EXE` / `SRSE.EXE` loads, then exit without opening a window |
+| `--keys LIST` | Key bindings for the races, `name=code,...` for the actions not on their default keys: `gas`, `brake`, `steer_left`, `steer_right`, `shift`, `gear_up`, `gear_down`, `sound`; a code is the key's XT scan code, plus `0x100` for the grey keys sent with an E0 prefix (arrows, Insert, Right Ctrl...), `0` = no key. The launcher's Key bindings page writes it |
 | `demo`, `auto`, `nomouse`, `nouemem`, `1` | The original's own switches, passed on as they are: self-running demo, races that drive themselves, no mouse, no pictures cached in video memory, one floppy drive (no effect) |
 
 Alt+Enter toggles full screen. The window keeps the 4:3 aspect of the original monitor. The game captures the
@@ -103,11 +107,16 @@ mouse and draws its own pointer; Alt+Tab leaves the window.
   revs, otherwise up). **A / Z shift up / down** (added by the port). With the mouse: right button gas, moving it
   down brakes, sideways steers, left button shifts. A gamepad works as the joystick.
 * **Esc** skips the drive through town and ends the demo. **M** music on / off, **Ctrl** sound on / off.
+* The keys of the races (gas, brake, steering, shift, A / Z and Ctrl) can be changed in the launcher, **Game
+  settings › Key bindings**. The new keys apply in races; the keypad, Ins and the mouse keep working as above,
+  and the menus keep the game's own keys.
 
 ## Changes from original
 
 * **Added:** A and Z shift up and down in races. The original's single shift control (Space, joystick button,
   mouse button) still works as it did.
+* **Added:** key bindings for the races (the launcher's Key bindings page, `--keys`). Without them the keys are
+  the original's.
 * **Removed:** the copy protection (the game runs as after a correct answer), the video mode menu and all disk
   handling (drive letters, disk prompts). Files are found in the game folder whatever their case. `SRSE.EXE` is
   accepted in place of `SR.EXE`.

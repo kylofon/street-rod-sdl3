@@ -1,4 +1,5 @@
 #include "host.h"
+#include "keymap.h"   /* PORT: key bindings */
 
 #include <SDL3/SDL.h>
 #include <stdarg.h>
@@ -642,6 +643,13 @@ static void key_event(SDL_Scancode sc, bool down)
     }
     u16 x = xt_scan(sc);
     if (!x) return;
+    u16 mapped;
+    int m = keymap_map(x, down, &mapped);           /* PORT: key bindings */
+    if (m == 0) return;
+    if (m > 0) {
+        x = mapped & (GREY | 0x7F);
+        down = !(mapped & 0x80);
+    }
     u8 seq[2];
     int n = 0;
     if (x & GREY) seq[n++] = 0xE0;

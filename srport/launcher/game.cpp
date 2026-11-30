@@ -66,6 +66,7 @@ bool LaunchGame(const GameOptions& o, wxString& error) {
                                "--game-dir", o.gameDir,
                                "--scale", wxString::Format("%d", o.scale)};
     if (o.fullscreen) args.push_back("--fullscreen");
+    if (!o.keys.empty()) args.insert(args.end(), {"--keys", o.keys});
     // The original's own command-line switches, passed on as the port receives them.
     if (o.noMouse) args.push_back("nomouse");
     if (o.demo) args.push_back("demo");
